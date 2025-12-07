@@ -1,0 +1,9 @@
+seed_urls = [
+  "https://arxiv.org/",
+]
+domains_whitelist = ["arxiv.org"]
+user_agent = "ThinkerBot/0.1 (+https://local)"
+rate_limit_per_domain = 1.0
+concurrency = 2
+pages_per_day = 200
+robots_strict = true

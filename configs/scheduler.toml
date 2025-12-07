@@ -1,0 +1,6 @@
+[budget]
+tokens_per_min = 150000
+max_ctx = 8192
+embed_qps = 10.0
+nli_qps = 2.0
+

@@ -1,0 +1,1350 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Thinker Console</title>
+  <style>
+    :root {
+      --bg-primary: #ffffff;
+      --bg-secondary: #f8f9fa;
+      --bg-tertiary: #e9ecef;
+      --text-primary: #212529;
+      --text-secondary: #6c757d;
+      --text-tertiary: #adb5bd;
+      --accent: #0d6efd;
+      --accent-hover: #0b5ed7;
+      --accent-light: #cfe2ff;
+      --success: #198754;
+      --success-light: #d1e7dd;
+      --warning: #ffc107;
+      --danger: #dc3545;
+      --border: #dee2e6;
+      --shadow: rgba(0, 0, 0, 0.1);
+      --shadow-lg: rgba(0, 0, 0, 0.15);
+      --radius: 8px;
+      --radius-sm: 4px;
+      --radius-lg: 12px;
+    }
+
+    [data-theme="dark"] {
+      --bg-primary: #1a1d23;
+      --bg-secondary: #22262e;
+      --bg-tertiary: #2d323d;
+      --text-primary: #e9ecef;
+      --text-secondary: #adb5bd;
+      --text-tertiary: #6c757d;
+      --accent: #4da3ff;
+      --accent-hover: #3d8fdb;
+      --accent-light: #1e3a5f;
+      --success: #4ade80;
+      --success-light: #1e4d2b;
+      --warning: #fbbf24;
+      --danger: #f87171;
+      --border: #3d424d;
+      --shadow: rgba(0, 0, 0, 0.3);
+      --shadow-lg: rgba(0, 0, 0, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    header {
+      background: var(--bg-primary);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 0;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 4px var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      font-size: 28px;
+    }
+
+    .theme-toggle {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px 12px;
+      cursor: pointer;
+      font-size: 18px;
+      transition: all 0.2s;
+    }
+
+    .theme-toggle:hover {
+      background: var(--bg-tertiary);
+      transform: scale(1.05);
+    }
+
+    .tabbar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      background: var(--bg-primary);
+      padding: 12px;
+      border-radius: var(--radius-lg);
+      box-shadow: 0 2px 8px var(--shadow);
+    }
+
+    .tabbar button {
+      background: transparent;
+      border: none;
+      padding: 10px 20px;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      border-radius: var(--radius);
+      transition: all 0.2s;
+      position: relative;
+    }
+
+    .tabbar button:hover {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+    }
+
+    .tabbar button.active {
+      background: var(--accent);
+      color: white;
+    }
+
+    .panel {
+      background: var(--bg-primary);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: 0 2px 8px var(--shadow);
+      min-height: 400px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Chat Styles */
+    #chat-log {
+      max-height: 500px;
+      overflow-y: auto;
+      margin-bottom: 20px;
+      padding: 16px;
+      background: var(--bg-secondary);
+      border-radius: var(--radius);
+      min-height: 300px;
+    }
+
+    .message {
+      margin-bottom: 16px;
+      animation: fadeIn 0.3s;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .message.user {
+      text-align: right;
+    }
+
+    .message-bubble {
+      display: inline-block;
+      max-width: 80%;
+      padding: 12px 16px;
+      border-radius: var(--radius-lg);
+      word-wrap: break-word;
+      font-size: var(--chat-font-size, 16px);
+    }
+
+    .message.user .message-bubble {
+      background: var(--accent);
+      color: white;
+      border-bottom-right-radius: 4px;
+    }
+
+    .message.assistant .message-bubble {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      border-bottom-left-radius: 4px;
+    }
+
+    .message.error .message-bubble {
+      background: var(--danger);
+      color: white;
+    }
+
+    .message-time {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      margin-top: 4px;
+    }
+
+    .chat-input-container {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    input,
+    select,
+    textarea {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      font-size: 14px;
+      color: var(--text-primary);
+      transition: all 0.2s;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-light);
+    }
+
+    input[type="text"] {
+      flex: 1;
+    }
+
+    button {
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: var(--radius);
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    button:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 8px var(--shadow);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    button.secondary {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+    }
+
+    button.secondary:hover {
+      background: var(--border);
+    }
+
+    /* Memory Styles */
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+      padding: 16px;
+      background: var(--bg-secondary);
+      border-radius: var(--radius);
+    }
+
+    .memory-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+
+    .memory-card:hover {
+      border-color: var(--accent);
+      box-shadow: 0 4px 12px var(--shadow);
+      transform: translateY(-2px);
+    }
+
+    .memory-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .memory-kind {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .kind-episodic {
+      background: #e7f5ff;
+      color: #1971c2;
+    }
+
+    .kind-semantic {
+      background: #d3f9d8;
+      color: #2f9e44;
+    }
+
+    .kind-working {
+      background: #fff3bf;
+      color: #f08c00;
+    }
+
+    .kind-procedural {
+      background: #ffe3e3;
+      color: #c92a2a;
+    }
+
+    .kind-meta {
+      background: #f3d9fa;
+      color: #9c36b5;
+    }
+
+    .kind-preference {
+      background: #d0bfff;
+      color: #5f3dc4;
+    }
+
+    [data-theme="dark"] .kind-episodic {
+      background: #1e3a5f;
+      color: #74c0fc;
+    }
+
+    [data-theme="dark"] .kind-semantic {
+      background: #1e4d2b;
+      color: #63e6be;
+    }
+
+    [data-theme="dark"] .kind-working {
+      background: #5c4d00;
+      color: #ffd43b;
+    }
+
+    [data-theme="dark"] .kind-procedural {
+      background: #5c1a1a;
+      color: #ffa8a8;
+    }
+
+    [data-theme="dark"] .kind-meta {
+      background: #4a1e5c;
+      color: #da77f2;
+    }
+
+    [data-theme="dark"] .kind-preference {
+      background: #3d2e5c;
+      color: #b197fc;
+    }
+
+    .memory-id {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      font-family: 'Courier New', monospace;
+    }
+
+    .memory-content {
+      color: var(--text-primary);
+      margin: 12px 0;
+      line-height: 1.5;
+    }
+
+    .memory-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .memory-link {
+      color: var(--accent);
+      text-decoration: none;
+      word-break: break-all;
+    }
+
+    .memory-link:hover {
+      text-decoration: underline;
+    }
+
+    .memory-expanded {
+      max-height: none;
+      background: var(--bg-tertiary);
+    }
+
+    /* Health Styles */
+    .health-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .health-card {
+      background: var(--bg-secondary);
+      border-radius: var(--radius);
+      padding: 20px;
+      border: 2px solid var(--border);
+    }
+
+    .health-card.healthy {
+      border-color: var(--success);
+    }
+
+    .health-card.unhealthy {
+      border-color: var(--danger);
+    }
+
+    .health-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .status-ok {
+      background: var(--success-light);
+      color: var(--success);
+    }
+
+    .status-error {
+      background: var(--danger);
+      color: white;
+    }
+
+    .status-degraded {
+      background: var(--warning);
+      color: #664d03;
+    }
+
+    .health-details {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 8px;
+    }
+
+    .health-details div {
+      margin: 4px 0;
+    }
+
+    /* Form Styles */
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    /* Loading Spinner */
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      box-shadow: 0 4px 12px var(--shadow-lg);
+      animation: slideIn 0.3s;
+      z-index: 1000;
+      max-width: 400px;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(400px);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    .toast.success {
+      border-left: 4px solid var(--success);
+    }
+
+    .toast.error {
+      border-left: 4px solid var(--danger);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-secondary);
+    }
+
+    .empty-state-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+    }
+
+    .empty-state-text {
+      font-size: 16px;
+    }
+
+    /* Pagination */
+    .pagination {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 20px;
+    }
+
+    .pagination button {
+      min-width: 40px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .header-content {
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .tabbar {
+        justify-content: center;
+      }
+
+      .filters {
+        grid-template-columns: 1fr;
+      }
+
+      .health-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .message-bubble {
+        max-width: 95%;
+      }
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg-secondary);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 5px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-tertiary);
+    }
+
+    /* Markdown Styles */
+    .message-bubble p {
+      margin-bottom: 8px;
+    }
+
+    .message-bubble p:last-child {
+      margin-bottom: 0;
+    }
+
+    .message-bubble ul,
+    .message-bubble ol {
+      margin-left: 20px;
+      margin-bottom: 8px;
+    }
+
+    .message-bubble li {
+      margin-bottom: 4px;
+    }
+
+    .message-bubble pre {
+      background: rgba(0, 0, 0, 0.1);
+      padding: 8px;
+      border-radius: 4px;
+      overflow-x: auto;
+      margin-bottom: 8px;
+    }
+
+    .message-bubble code {
+      font-family: monospace;
+      background: rgba(0, 0, 0, 0.1);
+      padding: 2px 4px;
+      border-radius: 3px;
+    }
+
+
+
+    .message-bubble h1,
+    .message-bubble h2,
+    .message-bubble h3 {
+      font-size: 1.1em;
+      margin-top: 12px;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .message-bubble a {
+      color: inherit;
+      text-decoration: underline;
+    }
+
+    .message-bubble blockquote {
+      border-left: 3px solid var(--accent);
+      margin-left: 0;
+      padding-left: 12px;
+      color: var(--text-secondary);
+    }
+
+    .message-bubble table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 12px;
+    }
+
+    .message-bubble th,
+    .message-bubble td {
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      text-align: left;
+    }
+
+    .message-bubble th {
+      background: rgba(0, 0, 0, 0.05);
+    }
+
+    /* Reasoning Block */
+    details.reasoning {
+      background: rgba(0, 0, 0, 0.03);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      font-size: 0.9em;
+    }
+
+    details.reasoning summary {
+      padding: 8px 12px;
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text-secondary);
+      user-select: none;
+      list-style: none;
+      /* Hide default triangle */
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    details.reasoning summary::before {
+      content: '🧠';
+      font-size: 1.1em;
+    }
+
+    details.reasoning summary:hover {
+      background: rgba(0, 0, 0, 0.05);
+    }
+
+    details.reasoning .reasoning-content {
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-family: 'Segoe UI', sans-serif;
+      white-space: pre-wrap;
+      line-height: 1.5;
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+
+<body>
+  <header>
+    <div class="header-content">
+      <h1><span class="logo">🧠</span> Thinker Console</h1>
+      <div class="header-controls">
+        <button class="icon-btn" onclick="adjustFontSize(-1)" title="Decrease font size">A-</button>
+        <button class="icon-btn" onclick="adjustFontSize(1)" title="Increase font size">A+</button>
+        <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">🌓</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="tabbar">
+      <button class="active" data-tab="chat">💬 Chat</button>
+      <button data-tab="mem">🗃️ Memories</button>
+      <button data-tab="health">❤️ Health</button>
+      <button data-tab="int">⚡ Interrupt</button>
+      <button data-tab="prefs">⚙️ Preferences</button>
+    </div>
+
+    <!-- Chat Panel -->
+    <div id="chat" class="panel">
+      <div id="chat-log">
+        <div class="empty-state">
+          <div class="empty-state-icon">💭</div>
+          <div class="empty-state-text">Ask me anything about your memories...</div>
+        </div>
+      </div>
+      <div class="chat-input-container">
+        <input id="chat-input" type="text" placeholder="Ask a question..." />
+        <button id="chat-send">Send</button>
+      </div>
+    </div>
+
+    <!-- Memories Panel -->
+    <div id="mem" class="panel hidden">
+      <div class="filters">
+        <select id="mem-kind">
+          <option value="">All kinds</option>
+          <option>episodic</option>
+          <option>semantic</option>
+          <option>working</option>
+          <option>procedural</option>
+          <option>meta</option>
+          <option>preference</option>
+          <option>question</option>
+          <option>hypothesis</option>
+        </select>
+        <input id="mem-tag" type="text" placeholder="Tags (comma-separated)" />
+        <input id="mem-date" type="text" placeholder="Date (YYYY-MM-DD)" />
+        <input id="mem-domain" type="text" placeholder="Domain" />
+        <input id="mem-q" type="text" placeholder="Search content..." />
+        <button id="mem-search">🔍 Search</button>
+      </div>
+      <div id="mem-list"></div>
+      <div class="pagination" id="mem-pagination"></div>
+
+      <div style="margin-top: 24px; padding-top: 24px; border-top: 2px solid var(--border);">
+        <h3 style="margin-bottom: 16px; color: var(--text-primary);">Add Comment</h3>
+        <div class="form-group">
+          <label class="form-label">Memory ID</label>
+          <input id="comment-target" type="text" placeholder="Paste memory ID here" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Comment</label>
+          <textarea id="comment-note" rows="3" placeholder="Your comment..."
+            style="width: 100%; resize: vertical;"></textarea>
+        </div>
+        <button id="comment-send">💾 Save Comment</button>
+      </div>
+    </div>
+
+    <!-- Health Panel -->
+    <div id="health" class="panel hidden">
+      <div class="health-grid" id="health-grid"></div>
+    </div>
+
+    <!-- Interrupt Panel -->
+    <div id="int" class="panel hidden">
+      <h3 style="margin-bottom: 16px;">Send Steering Command</h3>
+      <p style="color: var(--text-secondary); margin-bottom: 20px;">
+        Interrupt the planner to focus on specific topics or adjust collection priorities.
+      </p>
+      <div class="form-group">
+        <label class="form-label">Command / Note</label>
+        <input id="int-cmd" type="text" placeholder="e.g., focus robotics; pause finance 6h" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Seed URLs (Optional, one per line)</label>
+        <textarea id="int-urls" rows="3" placeholder="https://example.com/article1&#10;https://example.com/article2"
+          style="width: 100%; resize: vertical;"></textarea>
+      </div>
+      <button id="int-send">⚡ Send Interrupt</button>
+
+      <div
+        style="margin-top: 32px; padding: 16px; background: var(--accent-light); border-radius: var(--radius); border-left: 4px solid var(--accent);">
+        <strong>Examples:</strong>
+        <ul style="margin-top: 8px; margin-left: 20px; color: var(--text-secondary);">
+          <li>focus robotics safety</li>
+          <li>pause finance news for 6 hours</li>
+          <li>prioritize arxiv papers on ML</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Preferences Panel -->
+    <div id="prefs" class="panel hidden">
+      <h3 style="margin-bottom: 16px;">Active Preferences</h3>
+      <div id="prefs-list"></div>
+    </div>
+  </div>
+
+  <script>
+    function $(id) { return document.getElementById(id); }
+
+    // Theme toggle
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+    }
+
+    // Load saved theme
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+
+    // Font size control
+    let currentFontSize = parseInt(localStorage.getItem('chatFontSize') || '16');
+    document.documentElement.style.setProperty('--chat-font-size', `${currentFontSize}px`);
+
+    function adjustFontSize(delta) {
+      currentFontSize = Math.max(12, Math.min(32, currentFontSize + delta));
+      document.documentElement.style.setProperty('--chat-font-size', `${currentFontSize}px`);
+      localStorage.setItem('chatFontSize', currentFontSize);
+    }
+
+    // Tab switching
+    let activeTab = 'chat';
+    document.querySelector('.tabbar').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-tab]');
+      if (!btn) return;
+      const tab = btn.getAttribute('data-tab');
+
+      // Update active states
+      document.querySelectorAll('.tabbar button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      document.querySelectorAll('.panel').forEach(p => p.classList.add('hidden'));
+      $(tab).classList.remove('hidden');
+
+      activeTab = tab;
+
+      // Load data when switching to certain tabs
+      if (tab === 'health') loadHealth();
+      if (tab === 'prefs') loadPrefs();
+      if (tab === 'mem') loadMem();
+    });
+
+    // Toast notifications
+    function showToast(message, type = 'success') {
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+
+    async function jsonFetch(url, opts) {
+      const res = await fetch(url, opts || {});
+      if (!res.ok) throw new Error(await res.text());
+      return await res.json();
+    }
+
+    function formatTime() {
+      return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    // Chat functionality
+    let chatHistory = [];
+
+    async function sendChat() {
+      const q = $('chat-input').value.trim();
+      if (!q) return;
+
+      $('chat-input').value = '';
+      const log = $('chat-log');
+
+      // Remove empty state
+      const emptyState = log.querySelector('.empty-state');
+      if (emptyState) emptyState.remove();
+
+      // Add user message
+      const userMsg = document.createElement('div');
+      userMsg.className = 'message user';
+      userMsg.innerHTML = `<div class="message-bubble">${escapeHtml(q)}</div><div class="message-time">${formatTime()}</div>`;
+      log.appendChild(userMsg);
+      log.scrollTop = log.scrollHeight;
+
+      // Add loading indicator
+      const loadingMsg = document.createElement('div');
+      loadingMsg.className = 'message assistant';
+      loadingMsg.innerHTML = `<div class="message-bubble"><span class="spinner"></span> Thinking...</div>`;
+      log.appendChild(loadingMsg);
+      log.scrollTop = log.scrollHeight;
+
+      try {
+        const data = await jsonFetch('/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            query: q,
+            history: chatHistory.slice(-10) // Send last 10 messages
+          })
+        });
+
+        // Update history
+        chatHistory.push({ role: 'user', content: q });
+        chatHistory.push({ role: 'assistant', content: data.answer });
+
+        loadingMsg.remove();
+        const assistantMsg = document.createElement('div');
+        assistantMsg.className = 'message assistant';
+
+        // Parse <think> tags
+        let rawAnswer = data.answer;
+        let reasoningHtml = '';
+
+        // Regex to extract <think> content (dotall)
+        const thinkMatch = rawAnswer.match(/<think>([\s\S]*?)<\/think>/i);
+        if (thinkMatch) {
+          const thinkingText = thinkMatch[1].trim();
+          reasoningHtml = `
+              <details class="reasoning">
+                <summary>Thought Process</summary>
+                <div class="reasoning-content">${escapeHtml(thinkingText)}</div>
+              </details>
+            `;
+          // Remove the think block from the main answer
+          rawAnswer = rawAnswer.replace(thinkMatch[0], '').trim();
+        }
+
+        // Use marked to render the remaining Markdown
+        const htmlContent = marked.parse(rawAnswer);
+
+        assistantMsg.innerHTML = `
+            <div class="message-bubble">
+              ${reasoningHtml}
+              ${htmlContent}
+            </div>
+            <div class="message-time">${formatTime()}</div>
+          `;
+        log.appendChild(assistantMsg);
+
+      } catch (err) {
+        loadingMsg.remove();
+        const errorMsg = document.createElement('div');
+        errorMsg.className = 'message error';
+        errorMsg.innerHTML = `<div class="message-bubble">Error: ${escapeHtml(err.message)}</div>`;
+        log.appendChild(errorMsg);
+      }
+
+      log.scrollTop = log.scrollHeight;
+    }
+
+    $('chat-send').onclick = sendChat;
+    $('chat-input').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') sendChat();
+    });
+
+    // Memories functionality
+    let currentPage = 0;
+    const pageSize = 20;
+    let allMemories = [];
+
+    async function loadMem() {
+      const params = new URLSearchParams();
+      const kind = $('mem-kind').value;
+      const tag = $('mem-tag').value;
+      const date = $('mem-date').value;
+      const domain = $('mem-domain').value;
+      const q = $('mem-q').value;
+
+      if (kind) params.set('kind', kind);
+      if (tag) params.set('tag', tag);
+      if (date) params.set('date', date);
+      if (domain) params.set('domain', domain);
+      if (q) params.set('q', q);
+      params.set('limit', '200');
+
+      try {
+        const data = await jsonFetch('/memory?' + params.toString());
+        allMemories = data || [];
+        currentPage = 0;
+        renderMemories();
+      } catch (err) {
+        showToast('Failed to load memories: ' + err.message, 'error');
+      }
+    }
+
+    function renderMemories() {
+      const list = $('mem-list');
+      list.innerHTML = '';
+
+      if (allMemories.length === 0) {
+        list.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📭</div><div class="empty-state-text">No memories found</div></div>';
+        $('mem-pagination').innerHTML = '';
+        return;
+      }
+
+      const start = currentPage * pageSize;
+      const end = start + pageSize;
+      const pageMemories = allMemories.slice(start, end);
+
+      pageMemories.forEach(r => {
+        const card = document.createElement('div');
+        card.className = 'memory-card';
+
+        const content = typeof r.content === 'string' ? r.content :
+          (JSON.parse(r.content || '{}').summary || JSON.parse(r.content || '{}').raw || '');
+
+        const kindClass = `kind-${r.kind}`;
+
+        card.innerHTML = `
+            <div class="memory-header">
+              <span class="memory-kind ${kindClass}">${r.kind}</span>
+              <span class="memory-id" title="Click to copy" onclick="copyToClipboard('${r.id}')">${r.id.substring(0, 8)}...</span>
+            </div>
+            <div class="memory-content">${escapeHtml(content)}</div>
+            <div class="memory-meta">
+              ${r.src_uri ? `<a href="${r.src_uri}" target="_blank" class="memory-link">🔗 Source</a>` : ''}
+              ${r.timestamp ? `<span>⏰ ${new Date(r.timestamp).toLocaleString()}</span>` : ''}
+            </div>
+          `;
+
+        list.appendChild(card);
+      });
+
+      renderPagination();
+    }
+
+    function renderPagination() {
+      const pagination = $('mem-pagination');
+      const totalPages = Math.ceil(allMemories.length / pageSize);
+
+      if (totalPages <= 1) {
+        pagination.innerHTML = '';
+        return;
+      }
+
+      let html = '';
+      if (currentPage > 0) {
+        html += `<button onclick="changePage(${currentPage - 1})">← Prev</button>`;
+      }
+
+      html += `<button class="secondary" disabled>Page ${currentPage + 1} of ${totalPages}</button>`;
+
+      if (currentPage < totalPages - 1) {
+        html += `<button onclick="changePage(${currentPage + 1})">Next →</button>`;
+      }
+
+      pagination.innerHTML = html;
+    }
+
+    function changePage(page) {
+      currentPage = page;
+      renderMemories();
+      $('mem-list').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function copyToClipboard(text) {
+      navigator.clipboard.writeText(text);
+      showToast('ID copied to clipboard!');
+    }
+
+    $('mem-search').onclick = loadMem;
+    loadMem();
+
+    // Comment functionality
+    $('comment-send').onclick = async () => {
+      const id = $('comment-target').value.trim();
+      const note = $('comment-note').value.trim();
+
+      if (!id || !note) {
+        showToast('Please provide both memory ID and comment', 'error');
+        return;
+      }
+
+      try {
+        await jsonFetch('/comment', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ target_id: id, note: note })
+        });
+        $('comment-note').value = '';
+        $('comment-target').value = '';
+        showToast('Comment saved successfully!');
+      } catch (err) {
+        showToast('Failed to save comment: ' + err.message, 'error');
+      }
+    };
+
+    // Health functionality
+    async function loadHealth() {
+      try {
+        const h = await jsonFetch('/health');
+        const grid = $('health-grid');
+        grid.innerHTML = '';
+
+        // Overall status
+        const overallCard = document.createElement('div');
+        overallCard.className = `health-card ${h.status === 'ok' ? 'healthy' : 'unhealthy'}`;
+        overallCard.innerHTML = `
+            <div class="health-title">
+              ${h.status === 'ok' ? '✅' : '⚠️'} Overall Status
+              <span class="status-badge status-${h.status === 'ok' ? 'ok' : 'degraded'}">${h.status}</span>
+            </div>
+          `;
+        grid.appendChild(overallCard);
+
+        // LLM status
+        const llamaCard = document.createElement('div');
+        llamaCard.className = `health-card ${h.llama.ok ? 'healthy' : 'unhealthy'}`;
+        llamaCard.innerHTML = `
+            <div class="health-title">
+              ${h.llama.ok ? '✅' : '❌'} LLM (llama.cpp)
+              <span class="status-badge status-${h.llama.ok ? 'ok' : 'error'}">${h.llama.ok ? 'Ready' : 'Error'}</span>
+            </div>
+            <div class="health-details">
+              ${h.llama.model_path ? `<div>📄 ${h.llama.model_path}</div>` : ''}
+              ${h.llama.ctx_len ? `<div>📊 Context: ${h.llama.ctx_len} tokens</div>` : ''}
+              ${h.llama.error ? `<div style="color: var(--danger);">⚠️ ${h.llama.error}</div>` : ''}
+            </div>
+          `;
+        grid.appendChild(llamaCard);
+
+        // Embeddings status
+        const embCard = document.createElement('div');
+        embCard.className = `health-card ${h.embeddings.ok ? 'healthy' : 'unhealthy'}`;
+        embCard.innerHTML = `
+            <div class="health-title">
+              ${h.embeddings.ok ? '✅' : '❌'} Embeddings
+              <span class="status-badge status-${h.embeddings.ok ? 'ok' : 'error'}">${h.embeddings.ok ? 'Ready' : 'Error'}</span>
+            </div>
+            <div class="health-details">
+              ${h.embeddings.name ? `<div>🤖 ${h.embeddings.name}</div>` : ''}
+              ${h.embeddings.device ? `<div>💻 Device: ${h.embeddings.device}</div>` : ''}
+              ${h.embeddings.error ? `<div style="color: var(--danger);">⚠️ ${h.embeddings.error}</div>` : ''}
+            </div>
+          `;
+        grid.appendChild(embCard);
+
+        // NLI status
+        const nliCard = document.createElement('div');
+        nliCard.className = `health-card ${h.nli.ok ? 'healthy' : 'unhealthy'}`;
+        nliCard.innerHTML = `
+            <div class="health-title">
+              ${h.nli.ok ? '✅' : '❌'} NLI Model
+              <span class="status-badge status-${h.nli.ok ? 'ok' : 'error'}">${h.nli.ok ? 'Ready' : 'Error'}</span>
+            </div>
+            <div class="health-details">
+              ${h.nli.name ? `<div>🤖 ${h.nli.name}</div>` : ''}
+              ${h.nli.device ? `<div>💻 Device: ${h.nli.device}</div>` : ''}
+              ${h.nli.error ? `<div style="color: var(--danger);">⚠️ ${h.nli.error}</div>` : ''}
+            </div>
+          `;
+        grid.appendChild(nliCard);
+
+        // Memory Usage status
+        if (h.memory) {
+          const memCard = document.createElement('div');
+          memCard.className = 'health-card healthy';
+          const sizeMB = (h.memory.size_bytes / (1024 * 1024)).toFixed(2);
+          const sizeGB = (h.memory.size_bytes / (1024 * 1024 * 1024)).toFixed(2);
+          const displaySize = h.memory.size_bytes > 1024 * 1024 * 1024 ? `${sizeGB} GB` : `${sizeMB} MB`;
+
+          memCard.innerHTML = `
+            <div class="health-title">
+              💾 Memory Usage
+              <span class="status-badge status-ok">Active</span>
+            </div>
+            <div class="health-details">
+              <div>📦 Total Size: <strong>${displaySize}</strong></div>
+              <div>📂 Path: data/memory</div>
+            </div>
+          `;
+          grid.appendChild(memCard);
+        }
+
+      } catch (err) {
+        $('health-grid').innerHTML = `<div class="empty-state"><div class="empty-state-icon">❌</div><div class="empty-state-text">Failed to load health status: ${err.message}</div></div>`;
+      }
+    }
+
+    // Interrupt functionality
+    $('int-send').onclick = async () => {
+      const cmd = $('int-cmd').value.trim();
+      const urlsText = $('int-urls').value.trim();
+
+      if (!cmd && !urlsText) {
+        showToast('Please enter a command or URLs', 'error');
+        return;
+      }
+
+      const urls = urlsText ? urlsText.split('\n').map(u => u.trim()).filter(u => u) : [];
+
+      try {
+        // Use the full /interrupt endpoint which supports seed_urls
+        await jsonFetch('/interrupt', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            note: cmd || "User provided URLs",
+            seed_urls: urls
+          })
+        });
+
+        $('int-cmd').value = '';
+        $('int-urls').value = '';
+        showToast('Interrupt sent successfully!');
+      } catch (err) {
+        showToast('Failed to send interrupt: ' + err.message, 'error');
+      }
+    };
+
+    // Preferences functionality
+    async function loadPrefs() {
+      try {
+        const data = await jsonFetch('/preferences?limit=50');
+        const list = $('prefs-list');
+        list.innerHTML = '';
+
+        if (!data || data.length === 0) {
+          list.innerHTML = '<div class="empty-state"><div class="empty-state-icon">⚙️</div><div class="empty-state-text">No preferences set</div></div>';
+          return;
+        }
+
+        data.forEach(r => {
+          const card = document.createElement('div');
+          card.className = 'memory-card';
+
+          let kindClass = 'kind-preference';
+          let kindText = 'preference';
+          let contentHtml = '';
+
+          if (r.kind === 'question') {
+            kindClass = 'kind-question';
+            kindText = 'question';
+            const c = typeof r.content === 'string' ? JSON.parse(r.content) : r.content;
+            contentHtml = `<div style="font-weight:600; color:var(--accent);">${c.question}</div><div style="font-size:0.9em; color:var(--text-secondary);">Status: ${c.status}</div>`;
+          } else if (r.kind === 'hypothesis') {
+            kindClass = 'kind-hypothesis';
+            kindText = 'hypothesis';
+            const c = typeof r.content === 'string' ? JSON.parse(r.content) : r.content;
+            contentHtml = `<div style="font-weight:600; color:#e6c07b;">${c.hypothesis}</div><div style="font-size:0.9em; color:var(--text-secondary);">Confidence: ${c.confidence}</div>`;
+          } else { // Default to preference
+            const content = typeof r.content === 'string' ? r.content : JSON.stringify(r.content);
+            contentHtml = escapeHtml(content);
+          }
+
+          card.innerHTML = `
+              <div class="memory-header">
+                <span class="memory-kind ${kindClass}">${kindText}</span>
+                <span class="memory-id">${r.id ? r.id.substring(0, 8) + '...' : ''}</span>
+              </div>
+              <div class="memory-content">${contentHtml}</div>
+              ${r.timestamp ? `<div class="memory-meta"><span>⏰ ${new Date(r.timestamp).toLocaleString()}</span></div>` : ''}
+            `;
+
+          list.appendChild(card);
+        });
+      } catch (err) {
+        $('prefs-list').innerHTML = `<div class="empty-state"><div class="empty-state-icon">❌</div><div class="empty-state-text">Failed to load preferences: ${err.message}</div></div>`;
+      }
+    }
+
+    // Utility functions
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Initialize
+    loadHealth();
+    loadPrefs();
+  </script>
+</body>
+
+</html>

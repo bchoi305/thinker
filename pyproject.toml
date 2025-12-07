@@ -1,0 +1,27 @@
+[project]
+name = "thinker-memory"
+version = "0.1.0"
+description = "Continuous, resource-aware memory system with agents, RAG, and API"
+requires-python = ">=3.10"
+dependencies = [
+  "fastapi",
+  "uvicorn",
+  "httpx",
+  "trafilatura",
+  "pyarrow",
+  "lancedb",
+  "psutil",
+  "llama-cpp-python",
+  "transformers",
+  "sentence-transformers",
+  "torch",
+  "prefect",
+  "deltalake",
+]
+
+[project.optional-dependencies]
+playwright = ["playwright"]
+
+[tool.setuptools]
+package-dir = {"" = "."}
+

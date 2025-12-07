@@ -1,0 +1,17 @@
+[llm]
+name = "thinker-13b-q6k"
+repo = "local"
+path = "/Users/<you>/models/gguf/thinker-13b-q6k.gguf"
+ctx_len = 8192                # start at 8k; runtime may spike to 16k
+n_gpu_layers = -1             # offload all to Metal
+batch = 1024                  # start at 1024; increase if stable
+threads = 12                  # min(12, os.cpu_count())
+rope_scaling_type = "yarn"    # if the model supports it
+
+[embed]
+name = "e5-large-v2"
+device = "mps"          # "cpu" if you see MPS OOM
+
+[nli]
+name = "deberta-mnli"
+device = "cpu"

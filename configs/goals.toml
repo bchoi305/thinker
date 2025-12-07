@@ -1,0 +1,10 @@
+# Research Goals & Priorities
+# The Thinker will prioritize questions and hypotheses that align with these topics.
+
+[goals]
+primary = "Artificial Intelligence Safety and Alignment"
+secondary = ["Machine Learning Interpretability", "Autonomous Agent Ethics"]
+
+[constraints]
+# Avoid these topics
+avoid = ["Celebrity Gossip", "Sports News"]
